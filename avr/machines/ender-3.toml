@@ -1,0 +1,97 @@
+# Creality Ender 3 with the 8-bit board 1.1.x (ATmega1284P). Pins: Marlin 2.1.3 pins_MELZI_CREALITY.h, SANGUINOLOLU_12 and _11.
+# Directions, switches, travel: Creality's own Configuration.h (github.com/Creality3DPrinting/Ender-3).
+title = "Creality Ender 3 (board 1.1.x, ATmega1284P, 128x64 screen)"
+engine = "avr"
+mcu = "atmega1284p"
+level = "A"
+print_from = "sd"
+boot_s = 8.0           # the start screen takes its time
+banner = "start"
+assumed = ["heater watts (physics.toml)", "frame 2 mm past the switches", "start position"]
+
+[firmware]
+default = "creality-1.1.6"
+"creality-1.1.6" = "ender3-creality-1.1.6.hex"        # Creality's factory file
+"marlin-2.1.3" = "marlin-2.1.3-ender-3.hex"           # official Marlin and config, built by build/build-marlin.sh; not read from a machine
+
+[serial]
+kind = "uart"
+port = 0
+baud = 115200
+
+[axes.X]
+steps_per_mm = 80
+travel = [-2, 237]
+start = 50
+home = 0
+step = "PD7"
+dir = "PC5"
+enable = "PD6"
+minus = "high"
+[axes.Y]
+steps_per_mm = 80
+travel = [-2, 237]
+start = 40
+home = 0
+step = "PC6"
+dir = "PC7"
+enable = "PD6"
+minus = "high"
+[axes.Z]
+steps_per_mm = 400
+travel = [-1, 252]
+start = 6
+home = 0
+step = "PB3"
+dir = "PB2"
+enable = "PA5"
+minus = "low"
+[axes.E]
+steps_per_mm = 93
+step = "PB1"
+dir = "PB0"
+enable = "PD6"
+minus = "high"
+
+[switches.x_min]
+pin = "PC2"
+axis = "X"
+side = "min"
+at = 0
+closed = "high"
+[switches.y_min]
+pin = "PC3"
+axis = "Y"
+side = "min"
+at = 0
+closed = "high"
+[switches.z_min]
+pin = "PC4"
+axis = "Z"
+side = "min"
+at = 0
+closed = "high"
+
+[heaters.nozzle]
+pin = "PD5"
+pwm = "1A"
+adc = 7
+physics = "hotend-40w"
+sensor = "ntc100k"
+[heaters.bed]
+pin = "PD4"
+pwm = "1B"
+adc = 6
+physics = "bed-235"
+sensor = "ntc100k"
+
+[fans.part]
+pin = "PB4"
+pwm = "0B"
+
+[sd]
+select = "PA0"         # no card switch on this board
+
+[screen]
+kind = "st7920"
+pins = ["PA3", "PC1", "PA1"]   # chip select, data, clock

@@ -1,0 +1,9 @@
+runtime/
+vendor/
+firmware/
+out/
+__pycache__/
+*.pyc
+*.hex
+avr/sim/bin/
+klipper/build/

@@ -1,0 +1,95 @@
+# Ultimaker Original+ (Ultimaker 2.1.1 mainboard, ATmega2560, Pt100 sensors). Pins: Marlin 2.1.3 pins_ULTIMAIN_2.h.
+# The rest: Marlin's official example settings (Ultimaker/Ultimaker Original Plus (2.1.1)).
+title = "Ultimaker Original+ (Ultimaker 2.1.1 board, ATmega2560)"
+engine = "avr"
+mcu = "atmega2560"
+level = "A"
+print_from = "sd"
+boot_s = 8.0
+banner = "Marlin"
+assumed = ["heater watts (physics.toml)", "frame 2 mm past the switches", "start position", "Pt100 amplifier gain as the E3D one (same Marlin table 20)", "motor current not simulated"]
+
+[firmware]
+default = "marlin-2.1.3"
+"marlin-2.1.3" = "marlin-2.1.3-um-original-plus.hex"
+"ultimaker-own" = "ultimaker-umop-250000.hex"       # Ultimaker's own, as Cura flashes it
+
+[serial]
+kind = "uart"
+port = 0
+baud = 250000
+
+[axes.X]
+steps_per_mm = 78.7402
+travel = [-2, 212]
+start = 50
+home = 0
+step = "PA3"
+dir = "PA1"
+enable = "PA5"
+minus = "high"
+[axes.Y]
+steps_per_mm = 78.7402
+travel = [-2, 212]
+start = 40
+home = 0
+step = "PC5"
+dir = "PC4"
+enable = "PC6"
+minus = "low"
+[axes.Z]
+steps_per_mm = 200
+travel = [-1, 207]
+start = 6
+home = 0
+step = "PC2"
+dir = "PC1"
+enable = "PC3"
+minus = "high"
+[axes.E]
+steps_per_mm = 836
+step = "PL7"
+dir = "PL6"
+enable = "PC0"
+minus = "low"
+
+[switches.x_min]
+pin = "PA0"
+axis = "X"
+side = "min"
+at = 0
+closed = "low"
+[switches.y_min]
+pin = "PA4"
+axis = "Y"
+side = "min"
+at = 0
+closed = "low"
+[switches.z_min]
+pin = "PA7"
+axis = "Z"
+side = "min"
+at = 0
+closed = "low"
+
+[heaters.nozzle]
+pin = "PE4"
+pwm = "3B"
+adc = 8
+physics = "hotend-40w"
+sensor = "pt100-amp"
+[heaters.bed]
+pin = "PG5"
+pwm = "0B"
+adc = 10
+physics = "bed-200"
+sensor = "pt100-amp"
+
+[fans.part]
+pin = "PH4"
+pwm = "4B"
+
+[sd]
+select = "PB0"
+detect = "PG2"
+detect_in = "low"

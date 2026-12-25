@@ -1,0 +1,7 @@
+says = "Prints a file from the card and shows its motion settings, to compare the time with an estimate (tools: no judgement)."
+needs = ["sd"]
+front = "sd"
+card = false
+gcode = "cold.gco"
+steps = ["boot", "card 1", "sleep 3", "send 10 M21", "send 10 M302 P1", "send 10 M302 S0", "send 10 M503", "start-print", "print-done", "sleep 3"]
+checks = ["file-read"]

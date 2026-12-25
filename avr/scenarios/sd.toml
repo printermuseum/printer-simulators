@@ -1,0 +1,7 @@
+says = "Notices the card being put in, lists the file on it and prints it to the end."
+needs = ["sd"]
+front = "sd"
+card = false
+gcode = "cold.gco"
+steps = ["boot", "card 1", "sleep 3", "send 10 M21", "send 10 M20", "send 10 M302 P1", "send 10 M302 S0", "start-print", "print-done", "sleep 3", "send 10 M105", "sleep 1"]
+checks = ["said {card_file}", "file-read", "last-line", "heaters-off"]

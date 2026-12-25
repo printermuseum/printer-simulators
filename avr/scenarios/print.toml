@@ -1,0 +1,4 @@
+says = "Prints the whole file: every line is read, the head ends where the file says (X, Y to 0.07 mm, Z to 0.02), all the filament went through (to 0.05 mm + 0.1 %), the part fan ran as fast as asked, and heaters, fan and motors are off."
+gcode = "small.gco"
+steps = ["boot", "start-print", "print-done", "sleep 5", "send 10 M105", "sleep 1"]
+checks = ["file-read", "last-line", "heaters-off", "motors-off"]

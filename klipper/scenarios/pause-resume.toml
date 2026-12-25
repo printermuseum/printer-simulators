@@ -1,0 +1,16 @@
+good = "PAUSE stops the print (its macro may park the head first), then nothing moves; RESUME carries on from the same place to the end"
+bed_max = 45                         # this is not a test of the bed: do not wait for 100 C
+gcode = {layers = 2, size = 12}
+[[step]]
+do = "ready"
+[[step]]
+do = "prepare"
+[[step]]
+do = "print"
+pause_at = 0.4
+[[step]]
+do = "position"
+tol_z = 0.4
+homed = false          # the end macro may switch the motors off
+[[step]]
+do = "heaters_off"

@@ -1,0 +1,4 @@
+says = "A sensor wire breaks at 100 C and makes contact again 20 s later. The firmware must switch the heaters off within 10 s, say so, and not go on heating by itself afterwards."
+steps = ["boot", "send 10 M104 S{nozzle_c}", "heat nozzle 100 300", "sensor nozzle open", "sleep 20", "sensor nozzle ok", "sleep 20", "send 10 M105", "sleep 1"]
+checks = ["cuts-heat sensor_nozzle:_open 10", "says-error"]
+allow = ["firmware-stopped-itself", "firmware-restarted"]

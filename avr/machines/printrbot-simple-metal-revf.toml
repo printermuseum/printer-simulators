@@ -1,0 +1,10 @@
+# Printrbot Simple Metal with Printrboard Rev F: as the Rev D one, Y switch on PB4.
+base = "printrbot-simple-metal"
+title = "Printrbot Simple Metal (Printrboard Rev F, AT90USB1286, native USB)"
+
+[firmware]
+default = "simple-metal-1.0"
+"simple-metal-1.0" = "printrbot-revf-simple-metal-1.0.hex"
+
+[switches.y_max]
+pin = "PB4"

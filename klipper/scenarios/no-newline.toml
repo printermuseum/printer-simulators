@@ -1,0 +1,13 @@
+good = "the last line of a file is carried out even when no line break follows it"
+last_line = "LAST_LINE_REACHED"      # no such command: a line that is read gets the answer "Unknown command"
+bed_max = 45                         # this is not a test of the bed: do not wait for 100 C
+gcode = {layers = 2, size = 12}
+[[step]]
+do = "ready"
+[[step]]
+do = "prepare"
+[[step]]
+do = "print"
+[[step]]
+do = "last_line"
+text = "LAST_LINE_REACHED"

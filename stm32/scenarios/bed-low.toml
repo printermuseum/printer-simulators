@@ -1,0 +1,5 @@
+name = "bed-low"
+what = "a low bed temperature, 40 C, as used for TPU or flexible plates"
+good = "Heats the bed to 40 C before it says ok to M190."
+step = [{do="boot"}, {do="gcode", lines=["M190 S40"], timeout=300}, {do="mark", name="done"}]
+expect = [{check="finished"}, {check="no_fault"}, {check="reached", heater="bed", temp=40}]

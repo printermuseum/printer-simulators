@@ -1,0 +1,103 @@
+# Creality CR-10S (ATmega2560, "Creality RAMPS"). Pins: Marlin 2.1.3 pins_RAMPS_CREALITY.h and pins_RAMPS.h.
+# Directions and travel: Creality's own Configuration.h (github.com/Creality3DPrinting/CR-10S).
+title = "Creality CR-10S (ATmega2560, 128x64 screen)"
+engine = "avr"
+mcu = "atmega2560"
+level = "A"
+print_from = "sd"
+boot_s = 8.0
+banner = "start"
+assumed = ["heater watts (physics.toml)", "frame 2 mm past the switches", "start position", "filament is in"]
+
+[firmware]
+default = "creality-factory"
+"creality-factory" = "cr10s-creality-factory.hex"
+# home: the official example settings call the switches X 4, Y 2; Creality's own say 0, 0. counts: they feed filament at 95 steps/mm, Creality's own at 93
+"marlin-2.1.3" = { file = "marlin-2.1.3-cr-10s.hex", home = { X = 4.0, Y = 2.0 }, counts = { E = 95 } }
+
+[serial]
+kind = "uart"
+port = 0
+baud = 115200
+
+[axes.X]
+steps_per_mm = 80
+travel = [-2, 312]
+start = 50
+home = 0
+step = "PF0"
+dir = "PF1"
+enable = "PD7"
+minus = "low"
+[axes.Y]
+steps_per_mm = 80
+travel = [-2, 312]
+start = 40
+home = 0
+step = "PF6"
+dir = "PF7"
+enable = "PF2"
+minus = "low"
+[axes.Z]
+steps_per_mm = 400
+travel = [-1, 412]
+start = 6
+home = 0
+step = "PL3"
+dir = "PL1"
+enable = "PK0"
+minus = "high"
+[axes.E]
+steps_per_mm = 93
+step = "PA4"
+dir = "PA6"
+enable = "PA2"
+minus = "low"
+
+[switches.x_min]
+pin = "PE5"
+axis = "X"
+side = "min"
+at = 0
+closed = "high"
+[switches.y_min]
+pin = "PJ1"
+axis = "Y"
+side = "min"
+at = 0
+closed = "high"
+[switches.z_min]
+pin = "PD3"
+axis = "Z"
+side = "min"
+at = 0
+closed = "high"
+
+[heaters.nozzle]
+pin = "PB4"
+pwm = "2A"
+adc = 13
+physics = "hotend-40w"
+sensor = "ntc100k"
+[heaters.bed]
+pin = "PH5"
+pwm = "4C"
+adc = 14
+physics = "bed-300"
+sensor = "ntc100k"
+
+[fans.part]
+pin = "PH6"
+pwm = "2B"
+
+[sd]
+select = "PB0"
+detect = "PL0"
+detect_in = "low"
+
+[screen]
+kind = "st7920"
+pins = ["PH1", "PH0", "PA1"]
+
+[wires]
+PE4 = "low"              # 2, filament switch: low = filament is in. Left open, the firmware asks for new filament and never prints

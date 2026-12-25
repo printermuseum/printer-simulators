@@ -1,0 +1,7 @@
+says = "Asked in the middle of a print from the card, tells how far it is and what it has used."
+needs = ["sd"]
+front = "sd"
+card = false
+gcode = "cold.gco"
+steps = ["boot", "card 1", "sleep 3", "send 10 M21", "send 10 M302 P1", "send 10 M302 S0", "send 10 M115", "send 10 M78", "start-print", "sleep 6", "send 20 M27", "send 20 M114", "send 20 M27", "send 20 M31", "send 20 M27 C", "send 20 M27 S1", "sleep 4", "send 20 M27 S0", "print-done", "sleep 3", "send 10 M114", "send 10 M27", "send 10 M78"]
+checks = ["file-read"]

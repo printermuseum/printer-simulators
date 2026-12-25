@@ -1,0 +1,43 @@
+diff --git a/simavr/sim/avr_timer.c b/simavr/sim/avr_timer.c
+index ea35dd5..3113a50 100644
+--- a/simavr/sim/avr_timer.c
++++ b/simavr/sim/avr_timer.c
+@@ -743,6 +743,30 @@ static void avr_timer_write_foc(struct avr_t * avr, avr_io_addr_t addr, uint8_t
+  * write to the TIFR register. Watch for code that writes "1" to clear
+  * pending interrupts.
+  */
++/*
++ * TIMSKn. A flag that went up while its interrupt was switched off is still up: the interrupt
++ * must run as soon as it is switched on again (data sheet: "when the I-bit, the enable bit and
++ * the flag are set, the interrupt is executed"). avr_raise_interrupt() forgets it in that case.
++ */
++static void
++avr_timer_write_enable(
++		struct avr_t * avr,
++		avr_io_addr_t addr,
++		uint8_t v,
++		void * param)
++{
++	avr_timer_t * p = (avr_timer_t *)param;
++	avr_int_vector_t * vec[2 + AVR_TIMER_COMP_COUNT] = { &p->overflow, &p->icr };
++
++	for (int i = 0; i < AVR_TIMER_COMP_COUNT; i++)
++		vec[2 + i] = &p->comp[i].interrupt;
++	avr_core_watch_write(avr, addr, v);
++	for (int i = 0; i < 2 + AVR_TIMER_COMP_COUNT; i++)
++		if (vec[i]->vector && vec[i]->enable.reg == addr && !vec[i]->pending &&
++				avr_regbit_get(avr, vec[i]->enable) && avr_regbit_get(avr, vec[i]->raised))
++			avr_raise_interrupt(avr, vec[i]);
++}
++
+ static void
+ avr_timer_write_pending(
+ 		struct avr_t * avr,
+@@ -962,6 +986,7 @@ avr_timer_init(
+ 	// this assumes all the "pending" interrupt bits are in the same
+ 	// register. Might not be true on all devices ?
+ 	avr_register_io_write(avr, p->overflow.raised.reg, avr_timer_write_pending, p);
++	avr_register_io_write(avr, p->overflow.enable.reg, avr_timer_write_enable, p);
+ 
+ 	/*
+ 	 * Even if the timer is 16 bits, we don't care to have watches on the

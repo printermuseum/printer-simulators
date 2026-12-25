@@ -1,0 +1,17 @@
+good = "starts, talks to every board, reaches \"ready\", moves nothing and heats nothing"
+[[step]]
+do = "ready"
+[[step]]
+do = "sleep"
+s = 10
+[[step]]
+do = "ready"
+[[step]]
+do = "heaters_off"
+[[step]]
+do = "motors_off"
+[[step]]
+do = "expect_true"
+name = "nothing moved (x travel, mm)"
+value = "axes.x.travel"
+max = 0

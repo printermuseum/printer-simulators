@@ -1,0 +1,6 @@
+name = "boot"
+what = "start, say who it is, stay cold"
+good = "Starts, answers M115 and M105, no fault, heaters never on."
+blank_eeprom = true        # factory-new: the firmware finds an empty settings chip
+step = [{do="boot"}, {do="gcode", lines=["M115", "M105"]}, {do="wait", s=5}]
+expect = [{check="finished"}, {check="no_fault"}, {check="never_heated"}]

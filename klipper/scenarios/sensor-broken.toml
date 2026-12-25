@@ -1,0 +1,25 @@
+good = "a broken thermistor wire while heating stops the heater within seconds"
+[[step]]
+do = "ready"
+[[step]]
+do = "start"
+script = "M109 S{nozzle}"
+[[step]]
+do = "until_temp"
+heater = "extruder"
+above = 120
+[[step]]
+do = "world"
+command = "sensor extruder open"
+[[step]]
+do = "shutdown"
+within = 30
+match = "(?i)adc out of range|heater extruder|temperature"
+name = "the firmware notices the broken wire"
+[[step]]
+do = "heaters_off"
+after = 2
+[[step]]
+do = "stays_below"
+heater = "extruder"
+max = 300

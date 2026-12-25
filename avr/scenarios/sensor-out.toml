@@ -1,0 +1,4 @@
+says = "The nozzle sensor has slipped out and reads room temperature while the heater is on. The firmware must notice within 90 s, switch every heater off and say so."
+steps = ["sensor nozzle out", "boot", "send 10 M104 S{nozzle_c}", "[bed+nozzle] send 10 M140 S{bed_c}", "note heating", "sleep 120", "send 10 M105", "sleep 1"]
+checks = ["cuts-heat heating 90", "says-error"]
+allow = ["firmware-stopped-itself", "firmware-restarted"]

@@ -1,0 +1,5 @@
+name = "heat"
+what = "nozzle and bed to temperature, hold, off"
+good = "Both reach their target without going more than 10 C over it, and are off after M104 S0 / M140 S0."
+step = [{do="boot"}, {do="gcode", lines=["M140 S{bed}", "M104 S{nozzle}", "M190 S{bed}", "M109 S{nozzle}"], timeout=900}, {do="wait", s=20}, {do="gcode", lines=["M105", "M104 S0", "M140 S0"], timeout=600}, {do="until_off", timeout=300}, {do="wait", s=10}]
+expect = [{check="finished"}, {check="no_fault"}, {check="reached", heater="nozzle", temp=170}, {check="reached", heater="bed", temp=50}, {check="heaters_off"}]

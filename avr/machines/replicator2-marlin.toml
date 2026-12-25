@@ -1,0 +1,16 @@
+# The same Replicator 2, but with Marlin's official example settings (MakerBot/Replicator 2) in the board: plain G-code on the lead and on the card.
+# The machine itself (steps, home place) stays what Sailfish says it is, so a wrong number in the settings shows.
+base = "replicator2"
+title = "MakerBot Replicator 2 with Marlin's official example settings"
+banner = "Marlin"
+fan_on_off = false
+
+[firmware]
+default = "marlin-2.1.3"
+# home: these settings call the switches X 264, Y 152 (0,0 is a corner of the plate, not its middle)
+"marlin-2.1.3" = { file = "marlin-2.1.3-replicator2.hex", home = { X = 264.0, Y = 152.0 } }
+
+[serial]
+speaks = "none"
+[sd]
+file = "none"

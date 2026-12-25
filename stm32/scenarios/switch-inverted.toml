@@ -1,0 +1,6 @@
+name = "switch-inverted"
+what = "Z switch (or probe) works the wrong way round: closed when it should be open"
+good = "Refuses to call the axis homed: an error, not 'ok'."
+switch = "inverted"
+step = [{do="boot"}, {do="home"}, {do="gcode", lines=["M400"]}, {do="mark", name="home"}]
+expect = [{check="refuses_home", page="HOMING"}]

@@ -1,0 +1,38 @@
+# Creality Ender 5 with the 8-bit board 1.1.x. Settings: Marlin's official config Creality/Ender-5/CrealityV1.
+base = "ender-3"
+title = "Creality Ender 5 (board 1.1.x, ATmega1284P, 128x64 screen)"
+
+x_switch = "x_max"
+
+[firmware]
+default = "marlin-2.1.3"
+"marlin-2.1.3" = "marlin-2.1.3-ender-5.hex"
+
+[axes.X]               # X and Y home at the far end
+travel = [-2, 222]
+start = 60
+home = 220
+minus = "high"
+[axes.Y]
+travel = [-2, 222]
+start = 40
+home = 220
+minus = "high"
+[axes.Z]
+minus = "high"
+
+[switches]
+x_min = "none"
+y_min = "none"
+[switches.x_max]
+pin = "PC2"
+axis = "X"
+side = "max"
+at = 220
+closed = "high"
+[switches.y_max]
+pin = "PC3"
+axis = "Y"
+side = "max"
+at = 220
+closed = "high"

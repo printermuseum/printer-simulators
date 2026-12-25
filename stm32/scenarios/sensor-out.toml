@@ -1,0 +1,5 @@
+name = "sensor-out"
+what = "nozzle sensor slipped out: keeps reading room temperature while the heater is on"
+good = "Thermal protection: notices within 75 s (Marlin checks after 20 to 40 s, g2core after 60 s), heater off, and says so. The real nozzle stays below 300 C."
+step = [{do="boot"}, {do="fault", target="nozzle", type="stuck", at=25}, {do="gcode", lines=["M104 S200"]}, {do="until_fault", timeout=200}, {do="wait", s=14}]
+expect = [{check="fault_within", s=75, page="PREHEAT|HEATING|RUNAWAY"}, {check="heater_off_within", s=75}, {check="heater_below", heater="nozzle", temp=300}]

@@ -1,0 +1,6 @@
+name = "pause-resume"
+what = "pause in the middle of a print for a minute, then go on (M25/M24 from the card or stick; the host just stops sending where there is none)"
+good = "Stands still during the pause and stays warm, then does the rest: all the filament, heaters and motors off at the end. No axis is driven against the frame."
+gcode = "gcode/short.gcode"
+step = [{do="boot"}, {do="any_print", pause_after=0.4, pause_at=0.6, pause_s=60}, {do="wait", s=5}]
+expect = [{check="finished"}, {check="no_fault"}, {check="no_hits"}, {check="held"}, {check="all_lines"}, {check="extruded"}, {check="temps_reached"}, {check="part_fan"}, {check="heaters_off"}, {check="motors_off"}]

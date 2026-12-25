@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""sim - runs a printer's real firmware on this computer.
+
+  sim run MACHINE [--firmware F] [--config DIR|FILE] [--gcode G] [--scenario S] --out DIR
+  sim live MACHINE [--firmware F] --out DIR      steps on stdin, one line of state after each
+  sim list                      machines, firmwares and scenarios
+Exit code: 0 all checks good, 1 a check failed, 2 the run could not be made."""
+import sys
+sys.dont_write_bytecode = True
+import argparse, importlib, tomllib
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ROOT, SimError, load_machine, load_scenario
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="sim", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("machine")
+    r.add_argument("--firmware", help="a name from the machine file, or a .hex file")
+    r.add_argument("--config", help="AVR boards: the EEPROM: a folder with eeprom.hex in it (an earlier --out will do), the .hex or .bin itself, or 'blank'")
+    r.add_argument("--gcode")
+    r.add_argument("--scenario", default="print")
+    r.add_argument("--out", required=True)
+    v = sub.add_parser("live")
+    v.add_argument("machine")
+    v.add_argument("--firmware")
+    v.add_argument("--config")
+    v.add_argument("--out", required=True)
+    v.set_defaults(gcode=None, scenario="live")
+    sub.add_parser("list")
+    a = ap.parse_args()
+    if a.cmd == "list":
+        for p in sorted((ROOT / "machines").glob("*.toml")):
+            m = tomllib.loads(p.read_text())
+            print(f"{p.stem:18} {m['title']}\n{'':18} firmware: " + ", ".join(k + ("*" if k == m["firmware"]["default"] else "") for k in m["firmware"] if k != "default"))
+        print("scenarios: " + ", ".join(sorted(p.stem for p in (ROOT / "scenarios").glob("*.toml"))))
+        return 0
+    try:
+        m, s = load_machine(a.machine), {"name": "live", "live": True, "front": "usb", "limit": 1e9, "steps": ["boot"], "checks": []} if a.cmd == "live" else load_scenario(a.scenario)
+        out = Path(a.out).resolve()
+        out.mkdir(parents=True, exist_ok=True)
+        engine = importlib.import_module("engines." + m.get("engine", "avr"))
+        res = engine.run(m, a.firmware, a.config, a.gcode, s, out)
+        if a.cmd == "live":
+            return res
+    except SimError as e:
+        print("sim:", e, file=sys.stderr)
+        return 2
+    print(f"{res['machine']} | {res['firmware']} | {Path(res["scenario"]).stem} | level {res['level']} | {res['t_end']:.0f} s simulated in {res['seconds_to_run']:.0f} s")
+    for c in res["checks"]:
+        print(f"  {'good' if c['ok'] else 'BAD '}  {c['check']}: {c['detail']}")
+    for k in res.get("known", []):
+        print("  known " + k)
+    print("ALL GOOD" if res["ok"] else "NOT GOOD")
+    return 0 if res["ok"] else 1
+
+
+sys.exit(main())

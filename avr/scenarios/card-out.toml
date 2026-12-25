@@ -1,0 +1,6 @@
+says = "The card is pulled out in the middle of a print. The firmware must notice, stop, switch the heaters off within 45 s and stay alive."
+needs = ["sd"]
+front = "sd"
+gcode = "small.gco"
+steps = ["boot", "start-print", "extruded 3", "card 0", "note card gone", "sleep 60", "send 10 M105", "sleep 1"]
+checks = ["cuts-heat card_gone 45"]

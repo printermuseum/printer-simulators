@@ -1,0 +1,22 @@
+good = "an end switch that never closes gives an error after at most one travel length; nothing is called homed"
+[vars]                      # a machine without an X switch names another one
+switch = "x"
+home = "X"
+move = "X50"
+[[step]]
+do = "ready"
+[[step]]
+do = "world"
+command = "switch {switch} dead"
+[[step]]
+do = "gcode"
+script = "G28 {home}"
+error = "(?i)no trigger"
+[[step]]
+do = "homed"
+axes = ""
+[[step]]
+do = "gcode"
+name = "a move is refused afterwards"
+script = "G1 {move} F3000"
+error = "(?i)must home"

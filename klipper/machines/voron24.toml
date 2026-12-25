@@ -1,0 +1,247 @@
+# Voron 2.4, LDO kit rev. D: Leviathan (STM32F446) + Nitehawk-SB (RP2040), Klipper. 300 mm build.
+# Pins come from LDO's published config (configs/voron24-ldo). Lengths mm, power W, temperatures C. "assumed" = not measured.
+title = "Voron 2.4 300 (LDO kit rev. D), Leviathan + Nitehawk-SB, Klipper"
+engine = "klipper"
+level = "A"
+level_why = "Klipper's own binaries for both boards run on a simulated STM32F446 and RP2040; the real klippy runs on top"
+config = "configs/voron24-ldo"
+completion = "voron24.cfg"
+client = "mainsail/mainsail.cfg"          # Mainsail's own file, unmodified: without one like it no file can be printed
+
+[print]
+bed = [300, 300]
+nozzle = 240
+bed_temp = 100
+start = "M140 S{bed_temp}\nPRINT_START\nM190 S{bed_temp}\nM109 S{nozzle}"     # PRINT_START of this config does not heat
+end = "PRINT_END"
+
+[kinematics]
+type = "corexy"
+
+[[mcu]]
+name = "main"
+chip = "stm32f446"
+board = "leviathan"
+firmware = "stm32f446.bin"
+temp = 38                   # board temperature (assumed)
+[[mcu]]
+name = "nhk"
+chip = "rp2040"
+board = "nitehawk-sb"
+firmware = "rp2040.uf2"
+temp = 45                   # board temperature (assumed)
+
+# end switches at 300 (config); 2 mm of room behind them and below 0 (assumed)
+[[axis]]
+name = "x"
+lo = -2
+hi = 302
+start = 110                 # where it stands at power-on (assumed)
+[[axis]]
+name = "y"
+lo = -2
+hi = 302
+start = 90                  # where it stands at power-on (assumed)
+[[axis]]
+name = "z"                  # the gantry goes up; the frame stops it 10 mm above the highest place (assumed)
+lo = -6
+hi = 290
+start = 30                  # where it stands at power-on (assumed)
+[[axis]]
+name = "e"
+
+[bed]                       # the pin of the Z switch stands behind the plate (assumed)
+x0 = 0
+x1 = 300
+y0 = 0
+y1 = 296
+
+[[motor]]                   # stepper_x = x + y
+name = "a"
+axis = "a"
+step = "PB10"
+dir = "PB11"
+en = "PG0"
+plus = 0
+mm_per_turn = 40
+full_steps = 400
+driver = "tmc5160"
+cs = "PE15"
+rsense = 0.075
+[[motor]]                   # stepper_y = x - y
+name = "b"
+axis = "b"
+step = "PF15"
+dir = "PF14"
+en = "PE9"
+plus = 0
+mm_per_turn = 40
+full_steps = 400
+driver = "tmc5160"
+cs = "PE11"
+rsense = 0.075
+[[motor]]
+name = "z"
+axis = "z"
+at_x = -60
+at_y = -10
+tilt = 1.2                  # how far this corner hangs off level at power-on (assumed)
+step = "PD4"
+dir = "PD3"
+en = "PD7"
+plus = 0
+mm_per_turn = 8             # 40 mm through 80:16
+driver = "tmc2209"
+uart_tx = "PD5"
+uart_rx = "PD5"
+rsense = 0.11
+[[motor]]
+name = "z1"
+axis = "z1"
+at_x = -60
+at_y = 370
+tilt = -0.8                  # how far this corner hangs off level at power-on (assumed)
+step = "PC12"
+dir = "PC11"
+en = "PD2"
+plus = 1
+mm_per_turn = 8             # 40 mm through 80:16
+driver = "tmc2209"
+uart_tx = "PD0"
+uart_rx = "PD0"
+rsense = 0.11
+[[motor]]
+name = "z2"
+axis = "z2"
+at_x = 360
+at_y = 370
+tilt = 0.6                  # how far this corner hangs off level at power-on (assumed)
+step = "PC9"
+dir = "PC8"
+en = "PC10"
+plus = 0
+mm_per_turn = 8             # 40 mm through 80:16
+driver = "tmc2209"
+uart_tx = "PA8"
+uart_rx = "PA8"
+rsense = 0.11
+[[motor]]
+name = "z3"
+axis = "z3"
+at_x = 360
+at_y = -10
+tilt = -1.0                  # how far this corner hangs off level at power-on (assumed)
+step = "PG7"
+dir = "PG6"
+en = "PC7"
+plus = 1
+mm_per_turn = 8             # 40 mm through 80:16
+driver = "tmc2209"
+uart_tx = "PG8"
+uart_rx = "PG8"
+rsense = 0.11
+[[motor]]
+name = "e"
+axis = "e"
+mcu = "nhk"
+step = "gpio23"
+dir = "gpio24"
+en = "gpio25"
+plus = 1
+mm_per_turn = 4.53579       # 22.6789511 mm through 50:10 (the config's number, not measured)
+driver = "tmc2209"
+uart_tx = "gpio1"
+uart_rx = "gpio0"
+rsense = 0.1
+
+# "PC1" without "^" or "!": a switch that is closed at rest and a pull-up on the board (assumed)
+[[switch]]
+name = "x"
+axis = "x"
+side = "max"
+at = 300
+pin = "PC1"
+pressed = 1
+open = 0
+[[switch]]
+name = "y"
+axis = "y"
+side = "max"
+at = 300
+pin = "PC2"
+pressed = 1
+open = 0
+[[switch]]                  # a pin the nozzle pushes down, at one place only
+name = "z"
+axis = "z"
+side = "min"
+spot_x = 207
+spot_y = 300
+at = -0.5                   # the config's position_endstop
+pin = "PC3"
+pressed = 1
+open = 0
+[[probe]]                   # inductive, on the carriage
+name = "probe"
+mcu = "nhk"
+pin = "gpio10"
+dx = 0
+dy = 25
+z = 2.0                     # height of the nozzle when it sees the plate (assumed)
+pressed = 1
+open = 0
+
+[[fan]]
+name = "part"
+mcu = "nhk"
+pin = "gpio6"
+[[fan]]
+name = "hotend"
+mcu = "nhk"
+pin = "gpio5"
+[[fan]]
+name = "controller"
+pin = "PF7"
+[[fan]]
+name = "exhaust"
+pin = "PF9"
+
+[[heater]]
+name = "extruder"
+mcu = "nhk"
+pin = "gpio9"
+sensor = "gpio29"
+part = "hotend-hf-50w"
+thermistor = "semitec-104nt-4"
+pullup = 2200
+cooled_by = "part"
+[[heater]]
+name = "heater_bed"
+pin = "PG11"
+sensor = "PA2"
+part = "bed-300-alu-750w"
+thermistor = "semitec-104nt-4"
+pullup = 2200
+[[heater]]                  # no heater, only the chamber sensor
+name = "chamber"
+mcu = "nhk"
+sensor = "gpio28"
+thermistor = "semitec-104nt-4"
+pullup = 2200               # like the other inputs of this board (assumed)
+capacity = 50
+loss = 1
+[[heater]]                  # the sensor on the tool board itself
+name = "toolboard"
+mcu = "nhk"
+sensor = "gpio26"
+thermistor = "ntc-10k-fan"
+pullup = 2200
+capacity = 50
+loss = 1
+
+[[led]]
+name = "rgb"
+mcu = "nhk"
+pin = "gpio7"
+count = 3
+bytes = 4

@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""sim run MACHINE [--firmware F] [--config DIR] [--gcode G] [--scenario S] --out DIR
+sim list
+sim live MACHINE --out DIR [--port 7125]      Moonraker on localhost, real time, until Ctrl-C"""
+import argparse, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from engines import klipper     # noqa: E402
+
+ap = argparse.ArgumentParser(prog='sim', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+sub = ap.add_subparsers(dest='cmd', required=True)
+r = sub.add_parser('run'); r.add_argument('machine'); r.add_argument('--firmware'); r.add_argument('--config'); r.add_argument('--gcode')
+r.add_argument('--scenario', default='boot'); r.add_argument('--out', required=True); r.add_argument('-q', action='store_true')
+r.add_argument('--as-given', action='store_true', help='change nothing in the config but the port names')
+sub.add_parser('list')
+v = sub.add_parser('live'); v.add_argument('machine'); v.add_argument('--out', required=True); v.add_argument('--config'); v.add_argument('--firmware'); v.add_argument('--port', type=int, default=7125); v.add_argument('--speed', type=float, default=1, help='times real time')
+v.add_argument('--no-link', action='store_true', help='do not join the folder of [virtual_sdcard] with the one Moonraker uses')
+a = ap.parse_args()
+if a.cmd == 'list':
+    for p in sorted((klipper.ROOT / 'machines').glob('*.toml')):
+        m = klipper.load_machine(p.stem); print('%-16s level %s  %s' % (p.stem, m['level'], m['title']))
+    for p in sorted((klipper.ROOT / 'scenarios').glob('*.toml')):
+        print('  %-16s %s' % (p.stem, klipper.load_scenario(p.stem)['good']))
+    sys.exit()
+if a.cmd == 'live':
+    import live
+    sys.exit(live.main(a))
+code = klipper.run(a.machine, a.firmware, a.config, a.gcode, a.scenario, a.out, as_given=a.as_given)
+s = json.load(open(Path(a.out) / 'summary.json'))
+if not a.q:
+    for c in s['checks']:
+        print('  %s %s: %s' % ('good' if c['ok'] else 'BAD ', c['check'], c['detail'][:300]))
+    for n in s['notes']:
+        print('  note %s' % n)
+print('%s %s/%s level %s: %.0f s simulated in %.0f s' % ('GOOD' if code == 0 else 'BAD', s['machine'], s['scenario'], s['level'], s['virtual_seconds'] or 0, s['wall_seconds']))
+sys.exit(code)

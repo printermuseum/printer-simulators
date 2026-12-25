@@ -1,0 +1,6 @@
+says = "Runs the very last line of a card file even when no line break follows it. Here that line switches the nozzle off."
+front = "sd"
+gcode = "no-newline.gco"
+cut_last_newline = true
+steps = ["boot", "send 300 M109 S{nozzle_c}", "start-print", "print-done", "sleep 8", "send 10 M105", "sleep 1"]
+checks = ["file-read", "last-line", "heaters-off"]

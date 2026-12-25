@@ -1,0 +1,29 @@
+good = "G28 homes every axis; afterwards each axis really is where the firmware says, and none ran into the frame"
+[[step]]
+do = "ready"
+[[step]]
+do = "gcode"
+script = "G28"
+[[step]]
+do = "gcode"
+script = "M400"
+[[step]]
+do = "homed"
+axes = "xyz"
+[[step]]
+do = "position"
+[[step]]
+do = "expect_true"
+name = "x was not driven into the frame (mm lost)"
+value = "axes.x.lost_mm"
+max = 0.5
+[[step]]
+do = "expect_true"
+name = "y was not driven into the frame (mm lost)"
+value = "axes.y.lost_mm"
+max = 0.5
+[[step]]
+do = "expect_true"
+name = "z was not driven into the frame (mm lost)"
+value = "axes.z.lost_mm"
+max = 0.05

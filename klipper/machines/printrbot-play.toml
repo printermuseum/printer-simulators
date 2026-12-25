@@ -1,0 +1,150 @@
+# Printrbot Play v1.0 with a BIGTREETECH SKR Mini E3 V2 and Klipper.
+# This file describes the MACHINE (what is wired where, what moves how far), not the firmware's
+# configuration. Lengths mm, power W, temperatures C. "assumed" = nobody has measured it.
+title = "Printrbot Play v1.0, SKR Mini E3 V2, Klipper"
+engine = "klipper"
+level = "A"
+level_why = "Klipper's own binary for the board (built from the version in SOURCES.md) runs on a simulated STM32F103; the real klippy runs on top"
+config = "configs/printrbot-play-example"   # an example written for the simulator, see its head
+includes = ["skr-mini-e3-v2.cfg"]          # board file the config asks for, from boards/
+client = "mainsail/mainsail.cfg"          # Mainsail's own file, unmodified: gives the card and pause macros
+
+[print]
+bed = [100, 100]
+nozzle = 200
+bed_temp = 0
+start = "START_PRINT EXTRUDER={nozzle}"
+end = "END_PRINT"
+prepare = ["G28", "BED_MESH_CALIBRATE", "BED_MESH_PROFILE SAVE=default"]    # START_PRINT loads the saved mesh
+
+[kinematics]
+type = "cartesian"
+
+[[mcu]]
+name = "main"
+chip = "stm32f103"
+board = "skr-mini-e3-v2"
+firmware = "stm32f103-skr-mini-e3-v2.bin"
+temp = 35                   # board temperature (assumed)
+
+# Real room between the ends of each axis: 100 x 100 x 131 printing volume plus a little run-out (assumed).
+[[axis]]
+name = "x"
+lo = -1.0
+hi = 103
+start = 41                  # where it stands at power-on (assumed)
+[[axis]]
+name = "y"
+lo = -4.0
+hi = 101
+start = 33                  # where it stands at power-on (assumed)
+[[axis]]
+name = "z"
+lo = -0.6          # nozzle spring/bed give before it is an "against the frame" (assumed)
+hi = 134
+start = 12                  # where it stands at power-on (assumed)
+[[axis]]
+name = "e"
+
+[bed]
+x0 = 0
+x1 = 100
+y0 = 0
+y1 = 100
+
+# plus = level of the DIR pin that moves the axis in the plus direction. Taken from the config
+# (stock Marlin inverts X, Y, Z): how the plugs really sit is not known.
+[[motor]]
+name = "x"
+axis = "x"
+step = "PB13"
+dir = "PB12"
+en = "PB14"
+plus = 0
+mm_per_turn = 40            # 20 tooth GT2, stock 80 steps/mm at 1/16
+driver = "tmc2209"
+addr = 0
+uart_tx = "PC10"
+uart_rx = "PC11"
+rsense = 0.11
+[[motor]]
+name = "y"
+axis = "y"
+step = "PB10"
+dir = "PB2"
+en = "PB11"
+plus = 0
+mm_per_turn = 40
+driver = "tmc2209"
+addr = 2
+uart_tx = "PC10"
+uart_rx = "PC11"
+rsense = 0.11
+[[motor]]
+name = "z"
+axis = "z"
+step = "PB0"
+dir = "PC5"
+en = "PB1"
+plus = 0
+mm_per_turn = 1.5875        # 1/4"-16 ACME (assumed; stock firmware says 2020 steps/mm = 1.584)
+driver = "tmc2209"
+addr = 1
+uart_tx = "PC10"
+uart_rx = "PC11"
+rsense = 0.11
+[[motor]]
+name = "e"
+axis = "e"
+step = "PB3"
+dir = "PB4"
+en = "PD2"
+plus = 1
+mm_per_turn = 33.862        # stock 94.5 steps/mm at 1/16
+driver = "tmc2209"
+addr = 3
+uart_tx = "PC10"
+uart_rx = "PC11"
+rsense = 0.11
+
+# pressed/open: level on the pin; open = -1 means the contact only opens (the pull-up does the rest)
+[[switch]]
+name = "x"
+axis = "x"
+side = "min"
+at = 0
+pin = "PC0"
+pressed = -1                # normally closed: stock Marlin ENDSTOP_INVERTING false, config has no "!"
+open = 0
+[[switch]]
+name = "y"
+axis = "y"
+side = "max"
+at = 100
+pin = "PC1"
+pressed = -1
+open = 0
+[[probe]]                   # inductive, NPN normally open: pulls low over metal
+name = "z"
+pin = "PC14"
+dx = 20
+dy = 0
+z = 1.0                     # switching distance above the bed (assumed, typical for this probe)
+pressed = 0
+open = -1
+
+[[fan]]
+name = "part"
+pin = "PC6"
+[[fan]]
+name = "hotend"
+pin = "PC7"
+
+[[heater]]
+name = "extruder"
+pin = "PC8"
+sensor = "PA0"
+part = "hotend-v6-40w"      # sim/physics.py
+thermistor = "epcos-b57560g104f"
+pullup = 4700
+cooled_by = "part"

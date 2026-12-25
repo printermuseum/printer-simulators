@@ -1,0 +1,3 @@
+says = "Not a test: the firmware stores its own default settings (M502, M500). OUT/eeprom.hex is then the memory of a fresh board."
+steps = ["boot", "send 20 M502", "send 20 M500", "sleep 1"]
+checks = []

@@ -1,0 +1,84 @@
+what = "Creality Ender-3 V2, board 4.2.2, Jyers' Marlin 2.0.1"
+name = "ender3v2-422-jyers"
+engine = "stm32_marlin"
+level = "A"
+firmware = "vendor/fw/e3v2-422-jyers.bin"
+gcode = "gcode/ender-plate.gcode"
+
+[board]
+name = "Creality 4.2.2"
+cpu = "STM32F103RE or GD32F103RE, 72 MHz"
+flash_offset = "0x7000"        # where the bootloader puts firmware.bin
+serial = "usart1"              # USB plug, through a CH340
+idle_high = ["PA4", "PC7", "PB12", "PB14", "PB15"]     # filament switch, "card is in" switch, knob: nothing pressed
+lcd = "usart3"                 # the screen is a serial display: it is told what to draw
+
+# forward = the level of the DIR pin that moves the axis to +. It depends on the driver chips soldered on the board, and Creality sold the same
+# 4.2.2 board with several (HR4988/A4988 kind and TMC2208/2225 kind, which turn the opposite way). Here: TMC2208 kind (Marlin's own example configuration for this printer has INVERT_X/Y/Z_DIR false/false/true).
+# stop_at 0: X/Y/Z_MIN_POS 0 and X/Y/Z_HOME_DIR -1 in the Marlin 2.0.9.7 example configuration of the Ender-3 family; so the switch is taken as the zero of the axis. Travel there: 220 or 235 x same x 250.
+# frame and start are ASSUMED for every axis: nobody measured how far this machine goes past its travel. They decide where a "hit" is reported, not whether the firmware homes.
+[axes.X]
+step = "PC2"
+dir = "PB9"
+enable = "PC3"
+forward = 1
+steps = 80
+frame = [-3, 240]            # assumed
+start = 100                   # assumed: where the head stands at power-on
+stop = "PA5"
+stop_at = 0
+
+[axes.Y]
+step = "PB8"
+dir = "PB7"
+enable = "PC3"
+forward = 1
+steps = 80
+frame = [-3, 240]            # assumed
+start = 100                   # assumed: where the head stands at power-on
+stop = "PA6"
+stop_at = 0
+
+[axes.Z]
+step = "PB6"
+dir = "PB5"
+enable = "PC3"
+forward = 0
+steps = 400
+frame = [-2, 255]            # assumed
+start = 5                   # assumed: where the head stands at power-on
+stop = "PA7"
+stop_at = 0
+
+[axes.E]
+step = "PB4"
+dir = "PB3"
+enable = "PC3"
+forward = 1
+steps = 93
+frame = [-100000, 100000]
+start = 0
+
+[heaters]                      # rate C/s at full power, tau s: sim/physics.py says where they come from
+nozzle = { pin = "PA1", adc = 15, rate = 3.0, tau = 160 }
+bed = { pin = "PA2", adc = 14, rate = 0.40, tau = 500 }
+
+[fans]
+part = { pin = "PA0" }
+
+[eeprom]                       # 24C16 chip, driven by software
+sda = "PA11"
+scl = "PA12"
+size = 2048
+
+[sd]                           # card slot on the SDIO pins; the switch in the slot pulls the pin low
+detect = "PC7"
+
+[home_place]
+X = 0
+Y = 0
+Z = 0
+
+[values]
+nozzle = 170
+bed = 50

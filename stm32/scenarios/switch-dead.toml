@@ -1,0 +1,6 @@
+name = "switch-dead"
+what = "Z switch (or probe) never closes"
+good = "Gives up with an error; never calls the axis homed after pushing it against the frame."
+switch = "dead"
+step = [{do="boot"}, {do="home"}, {do="gcode", lines=["M400"]}, {do="mark", name="home"}]
+expect = [{check="refuses_home", page="HOMING"}]

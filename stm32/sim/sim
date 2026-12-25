@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""sim run MACHINE [--firmware F] [--config DIR] [--gcode G] [--scenario S] --out DIR      exit 0 = all checks good
+sim serve MACHINE [--firmware F] [--port N] --out DIR      keeps a machine with its own network page running (Prusa MINI), see serve.py
+sim list"""
+import argparse, importlib.util, json, os, signal, sys
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HERE, "sim"))
+import core
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest="cmd", required=True); s.add_parser("list"); r = s.add_parser("run"); r.add_argument("machine")
+    for a in ("firmware", "config", "gcode"): r.add_argument("--" + a)
+    v = s.add_parser("serve"); v.add_argument("machine"); v.add_argument("--firmware"); v.add_argument("--port", type=int); v.add_argument("--out", required=True)
+    r.add_argument("--scenario", default="boot"); r.add_argument("--out", required=True); a = p.parse_args()
+    if a.cmd == "list":
+        for k in ("machines", "scenarios"):
+            print(k)
+            for f in sorted(os.listdir(os.path.join(HERE, k))):
+                if f.endswith(".toml"): d = core.load(k, f[:-5]); print(f"  {f[:-5]:22}{d.get('level', ''):3}{d.get('what', '')}")
+        return 0
+    if a.cmd == "serve": import serve; return serve.serve(a.machine, a.firmware, a.out, a.port)
+    m = core.load("machines", a.machine)
+    spec = importlib.util.spec_from_file_location(m["engine"], os.path.join(HERE, "sim", "engines", m["engine"] + ".py"))
+    e = importlib.util.module_from_spec(spec); spec.loader.exec_module(e)
+    rc = e.run(m, a.firmware, a.config, a.gcode, a.scenario, a.out)
+    d = json.load(open(os.path.join(a.out, "summary.json")))
+    print(f"{d['machine']} / {d['firmware']} / {d['scenario']}: {'GOOD' if d['ok'] else 'BAD'}  level {d['level']}  {d['seconds']} s simulated in {d['wall_seconds']} s ({d['cpu_seconds']} s of processor time)")
+    for c in d["checks"]: print(f"  {'ok ' if c['ok'] else 'BAD'} {c['check']}: {c['detail']}")
+    for w in d.get("warnings", []): print(f"  warning: {w}")
+    return rc
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))          # so a stopped run still clears its temporary folder
+sys.exit(main())

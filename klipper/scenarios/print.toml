@@ -1,0 +1,20 @@
+good = "a small file prints from its first to its last line; at the end heaters and motors are off"
+[[step]]
+do = "ready"
+[[step]]
+do = "prepare"
+[[step]]
+do = "print"
+[[step]]
+do = "expect_true"
+name = "nozzle never went into the bed (mm)"
+value = "deepest_nozzle"
+min = -0.05
+[[step]]
+do = "position"
+tol_z = 0.4
+homed = false          # the end macro may switch the motors off
+[[step]]
+do = "heaters_off"
+[[step]]
+do = "motors_off"

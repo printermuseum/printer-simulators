@@ -1,0 +1,90 @@
+# RepRap Prusa i3 with RAMPS 1.4 (ATmega2560): Marlin's official example settings for the FolgerTech i3-2020, a plain RepRap i3 kit.
+# Pins: Marlin 2.1.3 pins_RAMPS.h (board RAMPS_14_EFB). Another RAMPS machine: copy this file, change steps, travel and "minus".
+title = "RepRap Prusa i3 with RAMPS 1.4 (FolgerTech i3-2020 settings, ATmega2560)"
+engine = "avr"
+mcu = "atmega2560"
+level = "A"
+print_from = "usb"
+boot_s = 8.0
+banner = "Marlin"
+assumed = ["heater watts (physics.toml)", "frame 2 mm past the switches", "start position", "the servo arm with the Z switch is always down"]
+
+[firmware]
+default = "marlin-2.1.3"
+"marlin-2.1.3" = "marlin-2.1.3-ramps-i3.hex"
+
+[serial]
+kind = "uart"
+port = 0
+baud = 250000
+
+[axes.X]
+steps_per_mm = 80
+travel = [4, 209]
+start = 50
+home = 6
+step = "PF0"
+dir = "PF1"
+enable = "PD7"
+minus = "low"
+[axes.Y]
+steps_per_mm = 80
+travel = [1, 184]
+start = 40
+home = 3
+step = "PF6"
+dir = "PF7"
+enable = "PF2"
+minus = "high"
+[axes.Z]
+steps_per_mm = 4000
+travel = [-1, 177]
+start = 16
+home = 0
+step = "PL3"
+dir = "PL1"
+enable = "PK0"
+minus = "high"
+[axes.E]
+steps_per_mm = 104.4
+step = "PA4"
+dir = "PA6"
+enable = "PA2"
+minus = "high"
+
+[switches.x_min]
+pin = "PE5"
+axis = "X"
+side = "min"
+at = 6
+closed = "low"
+[switches.y_min]
+pin = "PJ1"
+axis = "Y"
+side = "min"
+at = 3
+closed = "low"
+[switches.z_probe]     # a switch on a servo arm beside the nozzle; it trips with the nozzle 10.75 mm up (these settings' own number)
+pin = "PD3"
+axis = "Z"
+side = "min"
+at = 10.75
+closed = "low"
+probe = { x = 38, y = -7, bed_x = 209, bed_y = 184 }
+
+[heaters.nozzle]
+pin = "PB4"
+pwm = "2A"
+adc = 13
+physics = "hotend-40w"
+sensor = "semitec-104gt2"
+[heaters.bed]
+pin = "PH5"
+pwm = "4C"
+adc = 14
+physics = "bed-200"
+sensor = "ntc100k"
+
+[fans.part]
+pin = "PH6"
+pwm = "2B"

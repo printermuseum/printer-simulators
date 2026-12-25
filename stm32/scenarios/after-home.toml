@@ -1,0 +1,5 @@
+name = "after-home"
+what = "home, then nobody does anything for 10 minutes"
+good = "Whatever it warmed up to home is off again by then."
+step = [{do="boot"}, {do="home"}, {do="gcode", lines=["M400"]}, {do="mark", name="home"}, {do="wait", s=600}]
+expect = [{check="finished"}, {check="no_fault"}, {check="heaters_off"}]

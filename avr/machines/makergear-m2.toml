@@ -1,0 +1,90 @@
+# MakerGear M2 Rev H (RAMBo, ATmega2560). Pins: Marlin 2.1.3 pins_RAMBO.h. The rest: Marlin's official example settings (MakerGear/M2 Rev H).
+# Z homes at the far end (bed down), at 210 mm by that file (its own remark: 200 on a stock machine).
+title = "MakerGear M2 Rev H (RAMBo, ATmega2560)"
+engine = "avr"
+mcu = "atmega2560"
+level = "A"
+print_from = "usb"
+boot_s = 8.0
+banner = "Marlin"
+assumed = ["heater watts (physics.toml)", "frame 2 mm past the switches", "start position", "Z switch exactly at 210 mm", "motor-current chip on SPI not simulated (it is write-only)"]
+
+[firmware]
+default = "marlin-2.1.3"
+"marlin-2.1.3" = "marlin-2.1.3-m2.hex"
+"makergear-own" = { file = "makergear-m2-own.hex", home = { Z = 200 } }   # built from MakerGear's source by build/build-makergear.sh
+
+[serial]
+kind = "uart"
+port = 0
+baud = 115200
+
+[axes.X]
+steps_per_mm = 80.1
+travel = [-6, 222]
+start = 50
+home = -4
+step = "PC0"
+dir = "PL1"
+enable = "PA7"
+minus = "low"
+[axes.Y]
+steps_per_mm = 80.1
+travel = [-4.5, 257]
+start = 40
+home = -2.5
+step = "PC1"
+dir = "PL0"
+enable = "PA6"
+minus = "high"
+[axes.Z]
+steps_per_mm = 1007.7
+travel = [-1, 211]
+start = 203
+home = 210
+step = "PC2"
+dir = "PL2"
+enable = "PA5"
+minus = "high"
+[axes.E]
+steps_per_mm = 471.5
+step = "PC3"
+dir = "PL6"
+enable = "PA4"
+minus = "low"
+
+[switches.x_min]
+pin = "PB6"
+axis = "X"
+side = "min"
+at = -4
+closed = "high"
+[switches.y_min]
+pin = "PB5"
+axis = "Y"
+side = "min"
+at = -2.5
+closed = "high"
+[switches.z_max]
+pin = "PC7"
+axis = "Z"
+side = "max"
+at = 210
+closed = "high"
+
+[heaters.nozzle]
+pin = "PH6"
+pwm = "2B"
+adc = 0
+physics = "hotend-40w"
+sensor = "ntc100k"
+[heaters.bed]
+pin = "PE5"
+pwm = "3C"
+adc = 2
+physics = "bed-200"
+sensor = "ntc100k"
+
+[fans.part]
+pin = "PH5"
+pwm = "4C"

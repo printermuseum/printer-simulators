@@ -1,0 +1,86 @@
+what = "Ender-3 with a BIGTREETECH SKR Mini E3 V2.0, BIGTREETECH's own firmware file"
+name = "skr-mini-e3-v20"
+engine = "stm32_marlin"
+level = "A"
+firmware = "vendor/fw/skr-mini-e3-v20.bin"
+gcode = "gcode/ender-plate.gcode"
+resume = "M108"                # after M25 it parks the head and asks "Send M108 to resume"; then "Continue" (M876 S1); M24 is not enough
+
+[board]
+name = "BIGTREETECH SKR Mini E3 V2.0"
+cpu = "STM32F103RC, 72 MHz"
+ram = 0xC000
+flash_offset = "0x7000"        # where the bootloader puts firmware.bin
+serial = "usart2"              # the TFT plug; the same commands also come in by USB, which is not simulated
+tmc = "usart4"                 # four TMC2209 on one line
+idle_high = ["PC14", "PC15", "PC4", "PB5", "PA9", "PA10"]     # probe, filament switch, "card is in" switch, knob: nothing connected
+
+# forward: Marlin's own example configuration for this pair (INVERT_X/Y/Z/E0_DIR true/true/false/true)
+# stop_at 0: X/Y/Z_MIN_POS 0 and X/Y/Z_HOME_DIR -1 in the Marlin 2.0.9.7 example configuration of the Ender-3 family; so the switch is taken as the zero of the axis. Travel there: 220 or 235 x same x 250.
+# frame and start are ASSUMED for every axis: nobody measured how far this machine goes past its travel. They decide where a "hit" is reported, not whether the firmware homes.
+[axes.X]
+step = "PB13"
+dir = "PB12"
+enable = "PB14"
+forward = 0
+steps = 80
+frame = [-3, 240]            # assumed
+start = 100                   # assumed: where the head stands at power-on
+stop = "PC0"
+stop_at = 0
+
+[axes.Y]
+step = "PB10"
+dir = "PB2"
+enable = "PB11"
+forward = 0
+steps = 80
+frame = [-3, 240]            # assumed
+start = 100                   # assumed: where the head stands at power-on
+stop = "PC1"
+stop_at = 0
+
+[axes.Z]
+step = "PB0"
+dir = "PC5"
+enable = "PB1"
+forward = 1
+steps = 400
+frame = [-2, 255]            # assumed
+start = 5                   # assumed: where the head stands at power-on
+stop = "PC2"
+stop_at = 0
+
+[axes.E]
+step = "PB3"
+dir = "PB4"
+enable = "PD2"
+forward = 0
+steps = 93
+frame = [-100000, 100000]
+start = 0
+
+[heaters]                      # rate C/s at full power, tau s: sim/physics.py says where they come from
+nozzle = { pin = "PC8", adc = 0, rate = 3.0, tau = 160 }
+bed = { pin = "PC9", adc = 13, rate = 0.40, tau = 500 }
+
+[fans]
+part = { pin = "PC6" }
+
+[eeprom]                       # AT24C32 chip
+sda = "PB7"
+scl = "PB6"
+size = 4096
+
+[sd]                           # card slot on SPI 1 (PA5-PA7); the switch in the slot pulls the pin low
+detect = "PC4"
+select = "PA4"
+
+[home_place]
+X = 0
+Y = 0
+Z = 0
+
+[values]
+nozzle = 170
+bed = 50

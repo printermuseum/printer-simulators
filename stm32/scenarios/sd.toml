@@ -1,0 +1,6 @@
+name = "sd"
+what = "print a file from the card or stick"
+good = "Does the whole file on its own, pushes the filament the file asks for, ends with heaters and motors off. No axis is driven against the frame."
+gcode = "gcode/short.gcode"
+step = [{do="boot"}, {do="sd_print"}, {do="wait", s=5}]
+expect = [{check="finished"}, {check="no_fault"}, {check="no_hits"}, {check="all_lines"}, {check="extruded"}, {check="temps_reached"}, {check="part_fan"}, {check="heaters_off"}, {check="motors_off"}]

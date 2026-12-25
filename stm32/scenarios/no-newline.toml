@@ -1,0 +1,6 @@
+name = "no-newline"
+what = "a file whose last line has no line break (from the card or stick where the machine has one, else over the serial line)"
+good = "Does the last line too: the axis really goes to Z 12.5 and stands there. No axis is driven against the frame."
+gcode = "gcode/no-newline.gcode"
+step = [{do="boot"}, {do="any_print", timeout=300}, {do="wait", s=3}]
+expect = [{check="finished"}, {check="no_fault"}, {check="no_hits"}, {check="stood_at", axis="Z", mm=12.5}]

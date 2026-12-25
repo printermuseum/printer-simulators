@@ -1,0 +1,24 @@
+good = "the thermistor falls out of the block while heating and reads room temperature: heating stops with an error before anything is damaged"
+[[step]]
+do = "ready"
+[[step]]
+do = "start"
+script = "M109 S{nozzle}"
+[[step]]
+do = "until_temp"
+heater = "extruder"
+above = 120
+[[step]]
+do = "world"
+command = "sensor extruder out"
+[[step]]
+do = "shutdown"
+within = 300
+match = "not heating at expected rate"
+name = "verify_heater trips"
+[[step]]
+do = "heaters_off"
+[[step]]
+do = "stays_below"
+heater = "extruder"
+max = 350

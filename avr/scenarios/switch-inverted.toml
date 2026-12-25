@@ -1,0 +1,4 @@
+says = "The X switch is wired the other way round, so it reads pressed when it is not. The firmware must refuse to home, or at least not believe it is home while the head stands somewhere else."
+steps = ["switch {x_switch} inverted", "boot", "send 240 G28 X", "idle 1 200", "send 10 M114", "sleep 1"]
+checks = ["error-or-truth X"]
+allow = ["firmware-stopped-itself", "firmware-restarted", "hit-frame"]

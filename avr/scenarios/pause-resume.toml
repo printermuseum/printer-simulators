@@ -1,0 +1,4 @@
+says = "Stands still while paused, then goes on and finishes the same print in the right place with the right amount of filament (limits as in print)."
+gcode = "small.gco"
+steps = ["boot", "start-print", "extruded 5", "pause", "idle 3 90", "note paused", "sleep 10", "note resuming", "resume", "print-done", "sleep 5", "send 10 M105", "sleep 1"]
+checks = ["still-while paused resuming", "file-read", "last-line", "heaters-off"]

@@ -1,0 +1,4 @@
+says = "Not a test: moves one axis after another and writes into OUT/simulator.log how often every pin changed. For a board whose pins are not known."
+trace = true
+steps = ["boot", "note start", "send 9 M302 P1", "send 9 M302", "send 10 G91", "send 9 M83", "note quiet", "send 20 G1 X5 F1200", "send 20 M400", "note X forward", "send 20 G1 X-5 F1200", "send 20 M400", "note X back", "send 20 G1 Y5 F1200", "send 20 M400", "note Y forward", "send 20 G1 Z1 F60", "send 20 M400", "note Z up", "send 20 G1 E5 F600", "send 20 M400", "note E forward", "sleep 1"]
+checks = []

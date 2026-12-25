@@ -1,0 +1,6 @@
+name = "home"
+what = "home all axes, then a move of known length"
+good = "Every axis ends at its real stop; a move of 50 / 40 / 20 mm moves the real axes by exactly that. No axis is driven against the frame."
+step = [{do="boot"}, {do="home"}, {do="gcode", lines=["M400", "M114", "G90"]}, {do="mark", name="home"},
+  {do="gcode", lines=["G1 X60 Y60 Z10 F3000", "M400"]}, {do="mark", name="from"}, {do="gcode", lines=["G1 X110 Y100 Z30 F3000", "M400", "M114"]}, {do="mark", name="to"}, {do="gcode", lines=["M84"]}, {do="wait", s=1}]
+expect = [{check="finished"}, {check="no_fault"}, {check="no_hits"}, {check="at_home"}, {check="moved", by={X=50, Y=40, Z=20}}, {check="motors_off"}, {check="never_heated"}]

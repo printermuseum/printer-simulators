@@ -1,0 +1,5 @@
+says = "Prints with both nozzles: each heats by itself, each motor feeds its own filament (0.05 mm + 0.1 %), and the head takes the distance between the nozzles into account after T1 and T0."
+needs = ["nozzle2"]
+gcode = "two-nozzles.gco"
+steps = ["boot", "start-print", "print-done", "sleep 5", "send 10 M105", "sleep 1"]
+checks = ["file-read", "last-line", "reaches nozzle 200 5", "reaches nozzle2 190 5", "heaters-off", "motors-off", "fan-runs"]

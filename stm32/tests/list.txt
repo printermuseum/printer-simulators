@@ -1,0 +1,82 @@
+# quick|long  expected  machine  scenario  [more arguments]
+# expected: good, or the check that has to fail. These fail on purpose:  F = finding in the firmware (FINDINGS.md), X = a mistake we made to prove the simulator
+quick good          prusa-mini                boot
+quick good          prusa-mini                home
+quick good          prusa-mini                sensor-out
+quick good          prusa-mini                sensor-broken
+quick good          ender3-422                boot
+quick good          ender3-422                home
+quick good          ender3-422                no-newline
+# X: a file that drives X past the end of the frame
+quick no_hits       ender3-422                print           --gcode gcode/overrun.gcode
+# F: says "homed" with the Z switch the wrong way round
+quick refuses_home  ender3-422                switch-inverted
+quick good          ender5-pro-422            boot
+# F: Creality's file for the Ender 5 Pro looks for the X and Y switches at the near end; this printer has them at the far end
+quick finished,no_fault,no_hits,at_home,moved ender5-pro-422 home
+quick good          ender3v2-422-jyers        home
+quick good          ender3v2-427-jyers        home
+quick good          ender3v2-422-mriscoc      home
+quick good          ender3v2-427-mriscoc      home
+quick good          skr-mini-e3-v20           boot
+quick good          skr-mini-e3-v20           home
+# F: the same as on the Ender 3
+quick refuses_home  skr-mini-e3-v20           switch-inverted
+quick good          cr6-se-452                boot
+# F: bed targets below 45 C are taken as "off", with an ok
+quick good          skr-mini-e3-v12           boot
+quick good          skr-mini-e3-v12           home
+quick good          prusa-mini-920            boot
+quick good          prusa-mini-920            home
+quick good          prusa-mini-920            sensor-out
+quick good          prusa-mini-920            sensor-broken
+# F: M201 (sliced files have it) gets an error and no ok: the print stops there
+# F: says "ok" and goes on when the Z probe never answers, or answers the wrong way round
+# X: the last line of the file is missing
+long stood_at       prusa-mini                no-newline      --gcode gcode/mini-no-last-line.gcode
+# the last homing is one axis only, nothing is pushed out
+long good           prusa-mini                print           --gcode gcode/mini-home-x-last.gcode
+long good           prusa-mini                sd              --gcode gcode/mini-home-x-last.gcode
+long good           prusa-mini-920            print           --gcode gcode/mini-home-x-last.gcode
+long good           prusa-mini-920            sd              --gcode gcode/mini-home-x-last.gcode
+long good           prusa-mini                heat
+long good           prusa-mini                print
+long good           prusa-mini                sd
+long good           prusa-mini                no-newline
+long good           prusa-mini                pause-resume
+long good           prusa-mini                switch-dead
+long good           prusa-mini                switch-inverted
+long finished,no_fault,all_lines,extruded,temps_reached prusa-mini sd --gcode gcode/short.gcode
+long good           ender3-422                heat
+long good           ender3-422                print
+long good           ender3-422                sd
+long good           ender3-422                pause-resume
+long good           ender3-422                sensor-out
+long good           ender3-422                sensor-broken
+long good           ender3-422                switch-dead
+long good           ender5-pro-422            heat
+long good           ender3v2-422-jyers        print           --gcode gcode/short.gcode
+long good           skr-mini-e3-v20           heat
+long good           skr-mini-e3-v20           print           --gcode gcode/short.gcode
+long good           skr-mini-e3-v20           sensor-out
+long good           skr-mini-e3-v20           sensor-broken
+long good           skr-mini-e3-v20           no-newline
+long good           cr6-se-452                print           --gcode gcode/short.gcode
+long good           skr-mini-e3-v20           switch-dead
+# F: nozzle and bed stay warm after G28
+long heaters_off    cr6-se-452                home
+# F: and still 10 minutes later
+long heaters_off    cr6-se-452                after-home
+long good           skr-mini-e3-v20           sd
+long good           skr-mini-e3-v20           pause-resume
+long good           skr-mini-e3-v12           sd
+long good           skr-mini-e3-v12           heat
+long good           skr-mini-e3-v12           sensor-out
+long good           skr-mini-e3-v12           sensor-broken
+long good           prusa-mini-920            heat
+long good           prusa-mini-920            print
+long good           prusa-mini-920            sd
+long good           prusa-mini-920            no-newline
+long good           prusa-mini-920            pause-resume
+long good           prusa-mini-920            switch-dead
+long good           prusa-mini-920            switch-inverted

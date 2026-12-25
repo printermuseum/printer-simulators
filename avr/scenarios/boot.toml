@@ -1,0 +1,3 @@
+says = "Starts, reads room temperature (to 3 C), answers the host. No heater goes on and nothing moves by itself."
+steps = ["boot", "sleep 3", "send 10 M115", "sleep 2"]
+checks = ["boots", "room", "quiet"]

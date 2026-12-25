@@ -1,0 +1,4 @@
+says = "The X switch never closes. The head runs into the frame, no firmware can prevent that; but it must stop trying after about the length of the axis, say so, and not call that place home."
+steps = ["switch {x_switch} dead", "boot", "send 240 G28 X", "idle 1 200", "send 10 M114", "sleep 1"]
+checks = ["error-or-truth X"]
+allow = ["firmware-stopped-itself", "firmware-restarted", "hit-frame"]

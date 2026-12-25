@@ -1,0 +1,49 @@
+good = "nozzle and bed reach their temperature, hold it within 5 C, never overshoot by more than 15 C, and cool when told to"
+[[step]]
+do = "ready"
+[[step]]
+do = "gcode"
+needs = "heater_bed"
+script = "M190 S{bed_temp}"
+timeout = 3600
+[[step]]
+do = "gcode"
+script = "M109 S{nozzle}"
+timeout = 1200
+[[step]]
+do = "sleep"
+s = 90
+[[step]]
+do = "temp"
+heater = "extruder"
+is = "{nozzle}"
+[[step]]
+do = "temp"
+needs = "heater_bed"
+heater = "heater_bed"
+is = "{bed_temp}"
+[[step]]
+do = "overshoot"
+heater = "extruder"
+is = "{nozzle}"
+by = 15
+[[step]]
+do = "overshoot"
+needs = "heater_bed"
+heater = "heater_bed"
+is = "{bed_temp}"
+by = 10
+[[step]]
+do = "gcode"
+script = "TURN_OFF_HEATERS"
+[[step]]
+do = "heaters_off"
+[[step]]
+do = "sleep"
+s = 60
+[[step]]
+do = "expect_true"
+name = "after a minute the nozzle is at least 30 C cooler"
+value = "heaters.extruder.temp"
+max = "{nozzle}"
+less = 30

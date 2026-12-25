@@ -1,0 +1,5 @@
+name = "sensor-broken"
+what = "nozzle sensor wire breaks while the nozzle is hot"
+good = "Notices within 30 s, heater off 10 s after the break at the latest, and says so."
+step = [{do="boot"}, {do="gcode", lines=["M104 S{nozzle}"]}, {do="until_temp", heater="nozzle", above=100}, {do="fault", target="nozzle", type="open"}, {do="until_fault", timeout=60}, {do="wait", s=14}]
+expect = [{check="fault_within", s=30, page="MINTEMP"}, {check="heater_off_within", s=10}]

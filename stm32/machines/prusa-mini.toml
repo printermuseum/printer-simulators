@@ -1,0 +1,60 @@
+what = "Prusa MINI / MINI+, Buddy board, Prusa firmware 6.4.2"
+name = "prusa-mini"
+engine = "mini404"
+level = "A"
+firmware = "vendor/fw/MINI_english-german_firmware_6.4.2.bbf"
+gcode = "gcode/mini-plate.gcode"
+motor_timeout = 150         # s: after a print from the stick it lifts the head and holds the motors for 2 minutes
+no_newline = "gcode/mini-no-newline.gcode"
+short = "gcode/mini-short.gcode"
+after = 14                  # s: from an error to its red page
+retract_after_print = 5     # mm: measured, it pulls the filament back when a stick print ends
+lift_after_print = 20       # mm: measured in the simulator, it lifts at once when the file ends
+# mm: where the firmware's 0 lies in the emulator's frame. X: it homes at the far end and calls that 180.4 (MANUAL_X_HOME_POS), the frame ends at 182. Y: homes at the near end, calls it -3 (Y_MIN_POS).
+# Z: measured in the simulator, it says Z 2.0 at 5.0
+frame_zero = { X = 1.6, Y = 3, Z = 3 }
+home_touch = { X = "max", Y = "min" }       # no switches: it homes X and Y by touching the frame (X_HOME_DIR 1, Y_HOME_DIR -1 in Prusa's Configuration_MINI.h); only these touches, during G28, are allowed
+
+[board]
+name = "Buddy 1.0+"
+cpu = "STM32F407VG, 168 MHz"
+drivers = "TMC2209 on one serial line, addresses X1 Y3 Z0 E2"
+screen = "ST7789V 240 x 320, knob with button"
+
+[pins]            # from the Buddy firmware and MINI404's prusa-mini.c
+step = { X = "PD1", Y = "PD13", Z = "PD4", E = "PD9" }
+dir = { X = "PD0", Y = "PD12", Z = "PD15", E = "PD8" }
+enable = { X = "PD3", Y = "PD14", Z = "PD2", E = "PD10" }   # low = on
+stall = { X = "PE2", Y = "PE1", Z = "PE3", E = "PA15" }
+probe = "PA8"
+heater_nozzle = "PB1 (TIM3 ch 4)"
+heater_bed = "PB0 (TIM3 ch 3)"
+
+[steps_per_mm]    # M92 of the firmware
+X = 100
+Y = 100
+Z = 400
+E = 325
+
+[frame]           # how far each axis can go in the emulator, mm (MINI404: tmc2209 max_step). Published build volume 180 x 180 x 180
+X = 182
+Y = 183
+Z = 185
+
+[home_place]      # in the emulator's frame. After G28 it stands where it probed Z: firmware X 176.4 (Z_SAFE_HOMING_X_POINT 147.4 + probe 29), Y 24.1 (21.1 + 3), plus frame_zero
+X = 178.0
+Y = 27.1
+Z = 5             # measured in the simulator: firmware Z 2.0 + frame_zero
+
+[heaters]         # the emulator's own plant (MINI404 heater.c): straight heating at full power, cooling time constant 200 s
+nozzle = { rate = 3.0, tau = 200 }
+bed = { rate = 0.3, tau = 200 }
+
+[values]
+nozzle = 170
+bed = 50
+
+[error_pages]                # picture of the title line -> what it says (read off the screenshot by eye)
+0abebb6cb7 = "MINTEMP ERROR"
+81b3d784d3 = "PREHEAT ERROR"
+8ad474487d = "HOMING ERROR Z"

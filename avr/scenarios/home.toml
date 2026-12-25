@@ -1,0 +1,3 @@
+says = "Finds the three switches, stops on them without pushing into the frame, knows where it is, and then goes where it is told: X and Y to 0.07 mm, Z to 0.02 mm."
+steps = ["boot", "send 240 G28", "send 60 M400", "idle 1 120", "send 10 M114", "note homed", "send 10 G90", "send 10 G1 Z8 F300", "send 10 G1 X100 Y60 F3000", "send 90 M400", "idle 1 60", "send 10 M114", "send 10 M84", "sleep 1"]
+checks = ["truth", "moved X100 Y60 Z8", "motors-off all"]
