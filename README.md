@@ -2,7 +2,7 @@
 
 Real 3D printer firmware on simulated boards. The firmware file that would be flashed runs on a simulated processor, with simulated motors, end switches, heaters, sensors and fans around it. A run records what the machine did. Nothing here talks to a real printer.
 
-The recordings can be shown on a printer's CAD model at https://github.com/raykholo/printer-simulations (see its `make/` folder).
+The recordings can be shown on a printer's CAD model in the viewer of the collection repository (its `make/` folder says how).
 
 | Folder | Firmware | Machines |
 |---|---|---|
