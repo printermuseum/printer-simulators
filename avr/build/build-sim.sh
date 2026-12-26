@@ -16,6 +16,7 @@ make AVR_ROOT="$W/tc/avr/avr" CC=gcc config >/dev/null
 CORES="$(ls cores/sim_mega{2560,1280,1284,644}.c cores/sim_megax4.c cores/sim_usb1286.c)"
 for f in sim_core_config.h sim_core_decl.h; do cp $f $f.all; done
 sed -i -E '/CONFIG_(MEGA2560|MEGA1280|MEGA1284|MEGA644|MEGAX4|USB1286) /!{/^#define CONFIG_(MEGA|TINY|USB)/d}' sim_core_config.h
+mkdir -p "$here/sim/bin"
 O="-O3 -march=x86-64-v2 -flto=4 -fno-strict-aliasing -w -ffile-prefix-map=$W=. -ffile-prefix-map=$here=."
 rm -rf o; mkdir o; objs=""
 for c in $CORES; do gcc $O -DAVR_CORE=1 -std=gnu11 -Isim -I. -Icores -I"$W/tc/avr/avr/include" -c $c -o o/$(basename $c .c).o; done
