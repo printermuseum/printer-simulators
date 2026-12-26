@@ -14,8 +14,8 @@ No firmware is in this repository. Each folder fetches it from its own makers, o
 
 ## From clone to a recorded run
 
-You need 64-bit Linux, gcc, make, git, curl, Python 3.11 or newer with venv and pip, xz, and the libelf headers
-(Debian and Ubuntu: `sudo apt install build-essential git curl python3-venv libelf-dev xz-utils bzip2`; Fedora: `sudo dnf install gcc make git curl python3 elfutils-libelf-devel xz`).
+You need 64-bit Linux, gcc, make, git, curl, Python 3.11 or newer with venv and pip, the Python headers, xz, and the libelf headers
+(Debian and Ubuntu: `sudo apt install build-essential git curl python3-venv python3-dev libelf-dev xz-utils bzip2`; Fedora: `sudo dnf install gcc make git curl python3 python3-devel elfutils-libelf-devel xz bzip2`).
 
 **8-bit Marlin, Printrbot Play, the maker's own file** (a few minutes):
 

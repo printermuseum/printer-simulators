@@ -3,7 +3,7 @@
 #   ./setup.sh            runtime/ (simulator, klippy, Moonraker, Mainsail) and firmware/klipper/
 #   ./setup.sh runtime    only runtime/, keeps the firmware files that are here (no compiler for ARM needed)
 #   ./setup.sh world      only the simulator itself (after a change in sim/world)
-# Needs: gcc, make, git, curl, python3 (3.11 or newer) with venv and pip, xz. About 1.5 GB while it builds the
+# Needs: gcc, make, git, curl, python3 (3.11 or newer) with venv, pip and headers (python3-dev), xz, bzip2, binutils. About 1.5 GB while it builds the
 # firmware; build/ is removed at the end (KEEP=1 keeps it).
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; ROOT=$PWD; B=$ROOT/build; what=${1:-all}
@@ -43,6 +43,7 @@ INC=$(python3 -c "import sysconfig; print(sysconfig.get_path('include'))")
 if [ ! -f "$INC/Python.h" ]; then       # one package has no ready-made file for new Pythons and needs the headers
     V=$(python3 -c "import platform; print(platform.python_version())"); mkdir -p "$B/python"
     curl -fsSL "https://www.python.org/ftp/python/${V%%[a-z]*}/Python-$V.tar.xz" | tar -xJ -C "$B/python" --strip-components=1 "Python-$V/Include"
+    [ -f "$INC/pyconfig.h" ] || [ -f "$INC/pyconfig-64.h" ] || { echo "Python headers are needed: install python3-dev (Debian, Ubuntu) or python3-devel (Fedora)"; exit 1; }
     [ -f "$INC/pyconfig.h" ] && cp "$INC/pyconfig.h" "$B/python/Include/" || cp "$INC/pyconfig-64.h" "$B/python/Include/pyconfig.h"
     export C_INCLUDE_PATH=$B/python/Include:$B/python/Include/internal
 fi

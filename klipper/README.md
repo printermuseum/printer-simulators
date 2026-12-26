@@ -10,7 +10,7 @@ sim/sim run voron24 --config DIR --as-given --scenario print --out out/yours   #
 sim/sim live voron24 --out out/live                                            # Mainsail on http://127.0.0.1:7125
 ```
 
-Needs Linux, gcc, git, curl, make, Python 3.11 or newer. The run is put in a network namespace without a network where the system allows user namespaces; `live` needs them.
+Needs Linux, gcc, git, curl, make, xz, Python 3.11 or newer with venv and headers (python3-dev). The run is put in a network namespace without a network where the system allows user namespaces; `live` needs them.
 No serial port of your computer is opened: the board's ports are replaced by simulated ones.
 
 `configs/printrbot-play-example/` is an example written from Printrbot's published settings. It is not for flashing to a machine as it is.
