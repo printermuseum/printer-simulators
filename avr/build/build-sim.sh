@@ -6,7 +6,7 @@ SIMAVR=56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
 TC=avr-gcc-7.3.0-atmel3.6.1-arduino7-x86_64-pc-linux-gnu.tar.bz2
 SUM=bd8c37f6952a2130ac9ee32c53f6a660feb79bee8353c8e289eb60fdcefed91e
 [ -d simavr ] || { git init -q simavr; git -C simavr fetch -q --depth 1 https://github.com/buserror/simavr $SIMAVR; git -C simavr checkout -q FETCH_HEAD; }
-[ -d tc/avr ] || { mkdir -p tc; curl -sSfL -o tc/$TC https://downloads.arduino.cc/tools/$TC; echo "$SUM  tc/$TC" | sha256sum -c -; tar xjf tc/$TC -C tc; rm tc/$TC; }
+[ -d tc/avr ] || { mkdir -p tc; curl -sSfL -o tc/$TC https://downloads.arduino.cc/tools/$TC; echo "$SUM  tc/$TC" | sha256sum -c -; python3 -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall("tc", filter="tar")' tc/$TC; rm tc/$TC; }
 cp "$here/sim/avr/sim_usb1286.c" simavr/simavr/cores/
 # simavr loses a timer interrupt whose flag goes up while the firmware has it switched off for a moment; a real chip runs it as soon as it is on again
 git -C simavr checkout -q simavr/sim/avr_timer.c; git -C simavr apply "$here/sim/avr/simavr-timer-enable.patch"

@@ -179,7 +179,10 @@ def heaters_off(r, a):
 def motors_off(r, a):
     """motors-off: those the file switches off (M84, M84 X Y E, .x3g: its own command) and does not move again. motors-off all: every one"""
     on = [x for x, v in r.raw["motors"].items() if v]
-    bad = [x for x in on if a or x[0] in r.plan["off"]]
+    held = r.m.get("stays_on", {})  # motors this firmware never lets go, with the line of its source that says so
+    bad = [x for x in on if (a or x[0] in r.plan["off"]) and x not in held]
+    if held and not bad and any(x in held for x in on):
+        return True, "all off, but for " + ", ".join(f"{x} ({held[x]})" for x in on if x in held) if a else "still on: " + ", ".join(f"{x} ({held[x]})" if x in held else x for x in on)
     if on and not bad:
         return True, "still on: " + ", ".join(on) + ("; the file does not switch it off" if len(on) == 1 else "; the file does not switch them off") + (f" ('{r.plan['off_line']}')" if r.plan["off_line"] else "")
     return not bad, "all off" if not on else "still on: " + ", ".join(bad)

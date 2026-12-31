@@ -7,9 +7,11 @@ static uint8_t sd_out[1100]; static int sd_ol, sd_oi, sd_multi, sd_wr, sd_wn; st
 static unsigned long sd_reads, sd_writes; static uint8_t *sd_seen; static uint32_t sd_nblk; /* which blocks were read */
 static void sd_unknown(int c);
 static void sd_put(uint8_t b) { if (sd_ol < (int)sizeof sd_out) sd_out[sd_ol++] = b; }
+/* CRC16 (CCITT) behind each data block: firmware that switches the check on (Prusa: SD_CHECK_AND_RETRY) refuses a block without it */
+static void sd_crc(const uint8_t *b, int n) { uint16_t c = 0; for (int i = 0; i < n; i++) { c ^= (uint16_t)b[i] << 8; for (int k = 0; k < 8; k++) c = c & 0x8000 ? c << 1 ^ 0x1021 : c << 1; } sd_put(c >> 8); sd_put(c & 255); }
 static void sd_block(uint32_t n) {
   uint8_t b[512]; memset(b, 0, 512); fseek(sd_img, (long)n * 512, SEEK_SET); if (fread(b, 1, 512, sd_img)) {}
-  sd_put(0xff); sd_put(0xfe); for (int i = 0; i < 512; i++) sd_put(b[i]); sd_put(0xff); sd_put(0xff); sd_reads++; if (n < sd_nblk) sd_seen[n] = 1;
+  sd_put(0xff); sd_put(0xfe); for (int i = 0; i < 512; i++) sd_put(b[i]); sd_crc(b, 512); sd_reads++; if (n < sd_nblk) sd_seen[n] = 1;
 }
 static void sd_do(void) {
   int c = sd_cmd[0] & 0x3f; uint32_t a = (uint32_t)sd_cmd[1] << 24 | sd_cmd[2] << 16 | sd_cmd[3] << 8 | sd_cmd[4]; sd_ol = sd_oi = 0; sd_put(0xff);
@@ -27,7 +29,7 @@ static void sd_do(void) {
     case 13: sd_put(0); sd_put(0); break;
     case 16: sd_put(0); break;
     case 9: case 10: { sd_put(0); sd_put(0xff); sd_put(0xfe); uint32_t cs = sd_nblk / 1024; if (cs) cs--;
-      uint8_t csd[16] = {0x40, 0x0e, 0, 0x32, 0x5b, 0x59, 0, cs >> 8, cs & 255, 0x7f, 0x80, 0x0a, 0x40, 0, 0, 1}; for (int i = 0; i < 16; i++) sd_put(csd[i]); sd_put(0xff); sd_put(0xff); break; }
+      uint8_t csd[16] = {0x40, 0x0e, 0, 0x32, 0x5b, 0x59, 0, cs >> 8, cs & 255, 0x7f, 0x80, 0x0a, 0x40, 0, 0, 1}; for (int i = 0; i < 16; i++) sd_put(csd[i]); sd_crc(csd, 16); break; }
     case 17: sd_put(0); sd_block(a); break;
     case 18: sd_put(0); sd_blk = a; sd_multi = 1; sd_block(sd_blk++); break;
     case 12: sd_multi = 0; sd_put(0xff); sd_put(0); sd_put(0xff); break;

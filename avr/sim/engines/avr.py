@@ -240,6 +240,17 @@ def after_home(board, plan, last, eeprom, events):
     return res
 
 
+def eeprom_from(t):
+    """[eeprom] of a machine file: size, fill (255, never written) and set = { ADDRESS = "hex bytes" }, where "00*32" is 32 times the same."""
+    b = bytearray([t.get("fill", 255)]) * t["size"]
+    for at, text in t["set"].items():
+        v = b"".join(bytes.fromhex(x.split("*")[0]) * int((x.split("*") + ["1"])[1]) for x in text.split())
+        if int(at) + len(v) > len(b):
+            raise SimError(f"[eeprom] {at}: outside its {len(b)} bytes")
+        b[int(at):int(at) + len(v)] = v
+    return bytes(b)
+
+
 def run(machine, firmware, config, gcode, scenario, out):
     m, out = machine, Path(out)
     if not BIN.is_file():
@@ -292,7 +303,9 @@ def run(machine, firmware, config, gcode, scenario, out):
         if prints and not plan["does"]:
             raise SimError(f"{gp.name}: no move, no G28 and no temperature in it, so there is nothing to print or to judge")
         eeprom = None
-        if ee and ee != "blank":
+        if isinstance(ee, dict):
+            eeprom = eeprom_from(ee)
+        elif ee and ee != "blank":
             f = find_config(ee)
             eeprom = f.read_bytes() if f.suffix.lower() == ".bin" else hexbin(f)
         run1 = Board(m, scenario, path, front, v, td / "1")

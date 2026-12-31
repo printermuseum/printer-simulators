@@ -1,0 +1,121 @@
+# Original Prusa i3 MK2S (RAMBo Mini 1.3a, ATmega2560, four soldered A4982, 20x4 text screen with card reader).
+# Pins: Prusa-Firmware, branch MK2, commit 61161b7, Firmware/pins.h, MOTHERBOARD 302 (Arduino Mega numbers there; port names by Firmware/fastio.h).
+# Steps, travel, feeds: the same commit, Firmware/variants/1_75mm_MK2-RAMBo13a-E3Dv6full.h. Directions, switches: Firmware/Configuration.h.
+title = "Original Prusa i3 MK2S (RAMBo Mini 1.3a)"
+engine = "avr"
+mcu = "atmega2560"
+level = "A"
+print_from = "sd"
+boot_s = 10.0
+banner = "start"
+test_nozzle = 215
+test_bed = 55
+assumed = ["heater watts of the bed", "frame 2 mm past the switches", "start position", "probe trips 0.4 mm over the plate (the firmware's own Z_PROBE_OFFSET_FROM_EXTRUDER)"]
+
+[firmware]
+default = "prusa-3.2.3"
+"prusa-3.2.3" = "prusa-mk2-rambo13a-3.2.3.hex"     # Prusa's own file, from prusa3d_fw_3_2_3_MK2_MK2MMU.zip
+
+# What the first-run wizard and the XYZ calibration leave behind; without it this firmware waits for a button and answers nothing.
+# Addresses: the same commit, Firmware/eeprom.h. Everything else stays unwritten, as on a new board. "blank" with --config shows the wizard.
+[eeprom]
+size = 4096
+[eeprom.set]
+3848 = "00 00"         # second serial port off, SD_SORT by time
+3935 = "00"            # WIZARD_ACTIVE: done
+4005 = "00*32"         # UVLO (power loss) to BED_CORRECTION_VALID: no print to resume, no temperature or bed correction
+4077 = "00*10 01 64"   # TOTALTIME, FILAMENTUSED, BABYSTEP_Z0; CALIBRATION_STATUS 1 = calibrated; low byte of BABYSTEP_Z
+4089 = "FF"            # BABYSTEP_Z = -156 steps: live adjust -0.39 mm, as an owner sets it with the first layer (assumed)
+4090 = "00*6"          # BABYSTEP_Y, BABYSTEP_X, LANG English, SILENT off
+
+[serial]
+kind = "uart"
+port = 0
+baud = 115200
+
+[stays_on]
+Z = "Z_AXIS_ALWAYS_ON 1 in the variant header"
+
+[axes.X]
+steps_per_mm = 100
+travel = [-2, 255]
+start = 50
+home = 0
+step = "PC0"
+dir = "PL1"
+enable = "PA7"
+minus = "low"
+[axes.Y]
+steps_per_mm = 100
+travel = [-4.2, 214]
+start = 40
+home = -2.2
+step = "PC1"
+dir = "PL0"
+enable = "PA6"
+minus = "low"
+[axes.Z]
+steps_per_mm = 400
+travel = [-1, 212]
+start = 16
+home = 0.15
+step = "PC2"
+dir = "PL2"
+enable = "PA5"
+minus = "low"
+[axes.E]
+steps_per_mm = 161.3
+step = "PC3"
+dir = "PL6"
+enable = "PA4"
+minus = "high"
+
+[switches.x_min]
+pin = "PB6"
+axis = "X"
+side = "min"
+at = 0
+closed = "high"
+[switches.y_min]
+pin = "PB5"
+axis = "Y"
+side = "min"
+at = -2.2
+closed = "high"
+[switches.pinda]
+pin = "PB4"
+axis = "Z"
+side = "min"
+at = 0.4
+closed = "high"
+probe = { x = 23, y = 9, bed_x = 250, bed_y = 214 }
+
+[heaters.nozzle]
+pin = "PE5"
+pwm = "3C"
+adc = 0
+physics = "hotend-40w"
+sensor = "semitec-104gt2"
+fan = "hotend"
+[heaters.bed]
+pin = "PG5"
+pwm = "0B"
+adc = 2
+physics = "bed-235"
+sensor = "ntc100k"
+
+[fans.part]
+pin = "PH3"
+pwm = "4A"
+[fans.hotend]
+pin = "PH5"
+pwm = "4C"
+
+[sd]
+select = "PB0"
+detect = "PJ0"
+detect_in = "low"
+
+[screen]
+kind = "hd44780"
+pins = ["PD5", "PD3", "PD2", "PG4", "PH7", "PG3"]

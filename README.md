@@ -6,7 +6,7 @@ The recordings can be shown on a printer's CAD model in the viewer of the collec
 
 | Folder | Firmware | Machines |
 |---|---|---|
-| [`avr/`](avr) | Marlin and makers' stock firmware, 8-bit boards | Printrbot Play and Simple Metal, Creality Ender 3 and 5, CR-10, CR-10S, CR-10 V2, MakerGear M2, RAMPS i3, Ultimaker Original+, Replicator 2 (Marlin example settings) |
+| [`avr/`](avr) | Marlin and makers' stock firmware, 8-bit boards | Printrbot Play and Simple Metal, Creality Ender 3 and 5, CR-10, CR-10S, CR-10 V2, MakerGear M2, RAMPS i3, Ultimaker Original+, Original Prusa i3 MK2S, Replicator 2 (Marlin example settings) |
 | [`klipper/`](klipper) | Klipper | Printrbot Play with an SKR Mini E3 V2, Voron 2.4 (LDO kit) |
 | [`stm32/`](stm32) | Prusa MINI, 32-bit Creality and BTT Marlin | see `stm32/README.md` |
 

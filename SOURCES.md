@@ -11,6 +11,7 @@ Nothing below is stored in this repository. The scripts fetch it at fixed commit
 | Printrbot firmware | github.com/Printrbot/printrboardmodernmarlin | GPL-3.0 (Marlin) | avr |
 | Creality Ender-3, CR-10, CR-10S firmware | github.com/Creality3DPrinting | GPL-3.0 (Marlin) | avr |
 | Ultimaker Original+ firmware | github.com/Ultimaker/cura-binary-data | GPL-3.0 (Marlin) | avr |
+| Prusa i3 MK2S firmware 3.2.3 | cdn.prusa3d.com; source github.com/prusa3d/Prusa-Firmware, branch MK2 | GPL-3.0 (Marlin) | avr |
 | MakerGear M2 source | github.com/MakerGear/m2firmware | GPL-3.0 (Marlin) | avr: `build/build-makergear.sh` |
 | Klipper f80637c | github.com/Klipper3d/klipper | GPL-3.0 | klipper |
 | Moonraker 37f11fc | github.com/Arksine/moonraker | GPL-3.0 | klipper |
