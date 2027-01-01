@@ -46,7 +46,7 @@ static u32 scs_rd32(CPU *c, u32 a) {
     case 0xE000EDFC: return c->demcr;
     case 0xE000E010: { u32 v = c->st_ctrl | (c->st_flag ? 0x10000 : 0); c->st_flag = false; return v; }
     case 0xE000E014: return c->st_load;
-    case 0xE000E018: return c->st_run ? (u32)(c->st_reload - (c->cyc - c->st_start)) & 0xffffff : 0;
+    case 0xE000E018: { if (!c->st_run) return 0; u64 e = c->cyc - c->st_start; if (e > c->st_reload) e -= c->st_reload + 1; return (u32)(c->st_reload - e) & 0xffffff; }   // read right after the reload, before its event: counts from the top again
     case 0xE000E01C: return 0;
     case 0xE000ED00: return c->v7 ? 0x410FC241 : 0x410CC601;
     case 0xE000ED04: return c->ipsr | (c->pend_systick ? 1u << 26 : 0) | (c->pend_pendsv ? 1u << 28 : 0);
@@ -54,6 +54,7 @@ static u32 scs_rd32(CPU *c, u32 a) {
     case 0xE000ED0C: return 0xFA050000;
     case 0xE000ED10: return c->scr;
     case 0xE000ED14: return c->ccr;
+    case 0xE000ED24: { u32 v = 0; for (int i = 0; i < c->nact; i++) if (c->act[i] == 15) v = 1u << 11; return v; }      // SHCSR: SysTick active
     case 0xE000ED88: return 0;      // CPACR
     case 0xE000ED28: case 0xE000ED2C: case 0xE000ED30: case 0xE000ED34: case 0xE000ED38: return 0;
     }
